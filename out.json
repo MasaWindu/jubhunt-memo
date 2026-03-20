@@ -1,0 +1,11 @@
+{
+  "companyName": "三菱電機",
+   "salary": "26.9",
+   "holidayNote": "土曜日、日曜日、国民の祝日、労働祭、年末年始、会社創立記念日",
+   "holidayCalculationRationale": "土日(104日)＋祝日(16日)＋労働祭(1日)＋年末年始(10日)＋会社創立記念日(1日)＝132日",
+   "annualHolidays": "132",
+   "jobType": "",
+   "workingHours": "7時間45分",
+   "location": "",
+   "transfer": false
+}
