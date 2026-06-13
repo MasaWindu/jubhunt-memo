@@ -15,10 +15,8 @@ export default function UsageGuideScreen() {
   const isOnboarding = route.params?.isOnboarding ?? false;
 
   const handleStart = async () => {
-    const settings = await getSettings();
-    await saveSettings({ ...settings, isOnboardingComplete: true });
     if (isOnboarding) {
-      navigation.replace('MainTabs');
+      navigation.navigate('ProfileSettings', { isOnboarding: true });
     } else {
       navigation.goBack();
     }
@@ -89,7 +87,7 @@ export default function UsageGuideScreen() {
               onPress={handleStart}
               activeOpacity={0.8}
             >
-              <Text style={styles.startButtonText}>アプリをはじめる</Text>
+              <Text style={styles.startButtonText}>プロフィール設定へ</Text>
             </TouchableOpacity>
           )}
         </View>

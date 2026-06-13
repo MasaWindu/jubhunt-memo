@@ -12,6 +12,14 @@ import { Feather } from '@expo/vector-icons';
 import { typography, spacing, borderRadius } from '../theme';
 import { useTheme } from '../theme/ThemeContext';
 import { JobEvent } from '../types';
+// import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+
+/*
+const AD_UNIT_ID = Platform.select({
+  ios: 'ca-app-pub-7505635219664412/7456478569',
+  android: TestIds.BANNER,
+}) || TestIds.BANNER;
+*/
 
 interface DayDetailModalProps {
   visible: boolean;
@@ -134,9 +142,15 @@ export default function DayDetailModal({
             )}
           </ScrollView>
 
-          {/* Ad Banner Placeholder */}
+          {/* Ad Banner */}
           <View style={styles.adBanner}>
-            <Text style={styles.adText}>広告バナー枠 (300x250)</Text>
+            {/* 
+            <BannerAd
+              unitId={AD_UNIT_ID}
+              size={BannerAdSize.MEDIUM_RECTANGLE}
+            />
+            */}
+            <Text style={styles.adText}>広告スペース</Text>
           </View>
 
           {/* Floating Action Button for Adding Events */}

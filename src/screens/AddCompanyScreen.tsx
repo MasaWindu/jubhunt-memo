@@ -76,6 +76,62 @@ const extractPrefectures = (text: string): string[] => {
   return Array.from(matched);
 };
 
+/** 
+ * Advanced Annual Holiday Calculator 
+ * Estimates total days from natural language notes.
+ */
+const calculateHolidaysFromNote = (text: string): number | null => {
+  const t = text.replace(/\s+/g, '').toLowerCase();
+  
+  // 1. Explicit override check: "年間休日125日"
+  const explicitMatch = t.match(/年間休日[^\d]*(\d{2,3})/);
+  if (explicitMatch) return parseInt(explicitMatch[1], 10);
+
+  let score = 0;
+  let hasBase = false;
+
+  // 2. Base Weekly Holidays
+  // Check for "Complete 2-day off" or explicitly "Sat & Sun"
+  if (t.includes('完全週休2日') || (t.includes('土日') || (t.includes('土曜') && t.includes('日曜')))) {
+    score += 104;
+    hasBase = true;
+  } else if (t.includes('週休2日')) {
+    score += 100; // General 2-day weekend with some working Saturdays
+    hasBase = true;
+  } else if (t.includes('週休1日') || t.includes('隔週')) {
+    score += 70; // Heuristic for less common patterns
+    hasBase = true;
+  } else if (t.includes('週休制')) {
+    score += 52;
+    hasBase = true;
+  }
+
+  // 3. National Holidays
+  if (t.includes('祝日')) {
+    score += 16;
+    hasBase = true;
+  }
+
+  // 4. Seasonal & Extra Leaves
+  const findDays = (keywords: string[], defaultDays: number) => {
+    for (const key of keywords) {
+      if (t.includes(key)) {
+        const reg = new RegExp(`${key}[^\\d]*(\\d+)日`);
+        const match = t.match(reg);
+        return match ? parseInt(match[1], 10) : defaultDays;
+      }
+    }
+    return 0;
+  };
+
+  score += findDays(['夏季', '夏期'], 3);
+  score += findDays(['年末年始', '冬期', '冬季'], 5);
+  score += findDays(['gw', 'ゴールデンウィーク'], 3);
+  score += findDays(['リフレッシュ', '特別休暇'], 0); // Only add if days specified
+  
+  return hasBase ? score : null;
+};
+
 const REGIONS = [
   {
     name: '北海道・東北',
@@ -157,6 +213,16 @@ export default function AddCompanyScreen() {
     };
     init();
   }, [editingId]);
+
+  // Auto-calculate annual holidays from note if it looks like a list of criteria
+  React.useEffect(() => {
+    if (!annualHolidays || annualHolidays === '0') {
+      const estimate = calculateHolidaysFromNote(holidayNote);
+      if (estimate !== null) {
+        setAnnualHolidays(String(estimate));
+      }
+    }
+  }, [holidayNote]);
 
   const loadExistingMemo = async () => {
     try {

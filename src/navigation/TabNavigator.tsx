@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+// import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
 import { TouchableOpacity, Text, StyleSheet, View, Platform, Image, ActivityIndicator } from 'react-native';
 import { createBottomTabNavigator, BottomTabBar } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -27,6 +28,13 @@ import UsageGuideScreen from '../screens/UsageGuideScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+/*
+const AD_UNIT_ID = Platform.select({
+  ios: 'ca-app-pub-7505635219664412/7456478569',
+  android: TestIds.BANNER,
+}) || TestIds.BANNER;
+*/
 
 type RootStackParamList = {
   MainTabs: undefined;
@@ -92,7 +100,13 @@ function TabNavigator() {
         <View style={styles.tabBarWrapper}>
           <BottomTabBar {...props} />
           <View style={styles.adBanner}>
-            <Text style={styles.adText}>広告バナー枠 (320x50)</Text>
+            {/* 
+            <BannerAd
+              unitId={AD_UNIT_ID}
+              size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+            />
+            */}
+            <Text style={styles.adText}>広告スペース</Text>
           </View>
         </View>
       )}

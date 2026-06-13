@@ -11,7 +11,7 @@ import {
   Modal,
   SafeAreaView
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { Feather } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import { getSettings, saveSettings } from '../storage/settingsStorage';
@@ -23,11 +23,14 @@ import { getEvents } from '../storage/eventStorage';
 import uuid from 'react-native-uuid';
 
 export default function NotificationSettingsScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [permissionGranted, setPermissionGranted] = useState(true);
+
+  const isOnboarding = route.params?.isOnboarding ?? false;
   
   // State for rule editing modal
   const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
@@ -88,14 +91,25 @@ export default function NotificationSettingsScreen() {
 
   const handleSave = async () => {
     if (!settings) return;
-    await saveSettings(settings);
+    
+    // If onboarding, mark as complete
+    const finalSettings: UserSettings = {
+      ...settings,
+      isOnboardingComplete: true
+    };
+    
+    await saveSettings(isOnboarding ? finalSettings : settings);
     
     // Fetch events and pass them to reschedule
     const events = await getEvents();
     await rescheduleAllNotifications(events);
     
-    Alert.alert('保存しました', '通知設定を更新しました。');
-    navigation.goBack();
+    if (isOnboarding) {
+      navigation.replace('MainTabs');
+    } else {
+      Alert.alert('保存しました', '通知設定を更新しました。');
+      navigation.goBack();
+    }
   };
 
   if (!settings) return <View style={styles.container} />;
@@ -217,7 +231,9 @@ export default function NotificationSettingsScreen() {
 
       <View style={styles.footer}>
         <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary }]} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>設定を保存する</Text>
+          <Text style={styles.saveButtonText}>
+            {isOnboarding ? 'アプリをはじめる' : '設定を保存する'}
+          </Text>
         </TouchableOpacity>
       </View>
 

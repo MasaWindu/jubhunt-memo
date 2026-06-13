@@ -2,7 +2,7 @@
   "expo": {
     "name": "就活メモ",
     "slug": "syukatsu_memo",
-    "version": "1.0.2",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,8 +14,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.jobhuntmemo.app",
+      "buildNumber": "1",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "ja_JP"
       }
     },
     "android": {
@@ -33,14 +35,15 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-notifications",
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
-        }
-      ]
+      "expo-notifications"
+      // ,
+      // [
+      //   "react-native-google-mobile-ads",
+      //   {
+      //     "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+      //     "iosAppId": "ca-app-pub-7505635219664412~7935257613"
+      //   }
+      // ]
     ],
     "extra": {
       "eas": {

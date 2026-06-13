@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { getSettings, saveSettings, defaultSettings } from '../storage/settingsStorage';
 import { UserSettings } from '../types';
 import WeightSlider from '../components/WeightSlider';
@@ -8,10 +8,13 @@ import { typography, spacing, borderRadius } from '../theme';
 import { useTheme } from '../theme/ThemeContext';
 
 export default function RankingSettingsScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [settings, setSettings] = useState<UserSettings | null>(null);
+
+  const isOnboarding = route.params?.isOnboarding ?? false;
 
   // Local state for sliders so we don't save on every drag
   const [salaryWeight, setSalaryWeight] = useState(5);
@@ -49,8 +52,12 @@ export default function RankingSettingsScreen() {
       
       try {
         await saveSettings(updatedSettings);
-        Alert.alert('保存完了', 'ランキングの重要度設定を保存しました。');
-        navigation.goBack();
+        if (isOnboarding) {
+          navigation.navigate('NotificationSettings', { isOnboarding: true });
+        } else {
+          Alert.alert('保存完了', 'ランキングの重要度設定を保存しました。');
+          navigation.goBack();
+        }
       } catch (error) {
         Alert.alert('エラー', '設定の保存に失敗しました。');
       }
@@ -78,7 +85,9 @@ export default function RankingSettingsScreen() {
 
       <View style={styles.footer}>
         <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>設定を保存</Text>
+          <Text style={styles.saveButtonText}>
+            {isOnboarding ? '次へ (通知設定)' : '設定を保存'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

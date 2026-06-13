@@ -11,7 +11,6 @@ export type CompanyMemo = {
   locationNote?: string;
   jobType: string;
   workingHours: string;
-  benefits?: string;
   recruitUrl?: string;
   mypageUrl?: string;
   mypageId?: string;

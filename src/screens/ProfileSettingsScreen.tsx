@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { Picker } from '@react-native-picker/picker';
 import { getSettings, saveSettings } from '../storage/settingsStorage';
 import { UserSettings, EducationLevel } from '../types';
@@ -20,10 +20,13 @@ const EDUCATION_OPTIONS: { label: string; value: EducationLevel }[] = [
 
 
 export default function ProfileSettingsScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [settings, setSettings] = useState<UserSettings | null>(null);
+
+  const isOnboarding = route.params?.isOnboarding ?? false;
 
   const currentYear = new Date().getFullYear();
   const yearOptions = Array.from({ length: 7 }, (_, i) => currentYear + i);
@@ -40,8 +43,12 @@ export default function ProfileSettingsScreen() {
   const handleSave = async () => {
     if (settings) {
       await saveSettings(settings);
-      Alert.alert('保存しました');
-      navigation.goBack();
+      if (isOnboarding) {
+        navigation.navigate('RankingSettings', { isOnboarding: true });
+      } else {
+        Alert.alert('保存しました');
+        navigation.goBack();
+      }
     }
   };
 
@@ -162,7 +169,9 @@ export default function ProfileSettingsScreen() {
 
       <View style={styles.footer}>
         <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>設定を保存</Text>
+          <Text style={styles.saveButtonText}>
+            {isOnboarding ? '次へ (重要度設定)' : '設定を保存'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

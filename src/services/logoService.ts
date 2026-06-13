@@ -17,7 +17,14 @@ const cleanCompanyName = (name: string): string => {
 };
 
 // Ignored logo filenames (Wikimedia's own icons, not company logos)
-const IGNORED_FILENAMES = ['commons-logo', 'wiktionary-logo', 'wikinews-logo', 'wikiquote-logo', 'wikibooks-logo', 'wikisource-logo', 'wikispecies-logo', 'wikiversity-logo', 'wikivoyage-logo', 'mediawiki-logo', 'wikidata-logo', 'flag of'];
+const IGNORED_FILENAMES = [
+  'commons-logo', 'wiktionary-logo', 'wikinews-logo', 'wikiquote-logo', 
+  'wikibooks-logo', 'wikisource-logo', 'wikispecies-logo', 'wikiversity-logo', 
+  'wikivoyage-logo', 'mediawiki-logo', 'wikidata-logo', 'flag of', 'arrow',
+  'cesa logo', 'cesa_logo', 'association logo', 'association_logo', 'partner logo',
+  'organization logo', 'group logo', 'certification', 'banner', 'logo of',
+  'television', 'broadcasting', 'tv logo', 'station logo', 'facebook', 'twitter', 'instagram'
+];
 
 const isIgnored = (title: string): boolean => {
   const lower = title.toLowerCase();
@@ -58,8 +65,24 @@ const searchWikipedia = async (companyName: string): Promise<string | undefined>
 };
 
 // ── Strategy 1: Wikipedia Images List with "logo" filename filtering ──
-const fetchLogoFromWikipediaImages = async (companyName: string): Promise<string | undefined> => {
+// ── Strategy 1: Wikipedia Images List with "logo" filename filtering ──
+const fetchLogoFromWikipediaImages = async (
+  companyName: string,
+  recruitUrl?: string
+): Promise<string | undefined> => {
   try {
+    const cleanedName = cleanCompanyName(companyName).toLowerCase();
+    
+    // Extract domain as a hint (e.g., "nintendo" from nintendo.co.jp)
+    let domainHint = '';
+    if (recruitUrl) {
+      try {
+        const url = new URL(recruitUrl);
+        domainHint = url.hostname.split('.').reverse()[2] || url.hostname.split('.')[0];
+        if (domainHint === 'www') domainHint = url.hostname.split('.')[1];
+      } catch {}
+    }
+
     const articleTitle = await searchWikipedia(companyName);
     if (!articleTitle) return undefined;
 
@@ -73,14 +96,31 @@ const fetchLogoFromWikipediaImages = async (companyName: string): Promise<string
     const images: { title: string }[] = page?.images || [];
 
     // Filter for files with "logo" in the name, excluding Wikimedia's own icons
-    const logoImages = images.filter(
-      img => /logo/i.test(img.title) && !isIgnored(img.title)
-    );
+    const filteredImages = images.filter(img => !isIgnored(img.title));
 
-    if (logoImages.length === 0) return undefined;
+    if (filteredImages.length === 0) return undefined;
+
+    // Rank images:
+    // 1. Title contains both company name (or domain) AND "logo" -> 5 points
+    // 2. Title contains "logo" -> 2 points
+    // 3. Title contains company name or domain -> 1 point
+    const rankedImages = filteredImages.map(img => {
+      const title = img.title.toLowerCase();
+      let score = 0;
+      const hasLogo = title.includes('logo');
+      const hasName = (cleanedName && title.includes(cleanedName)) || (domainHint && title.includes(domainHint.toLowerCase()));
+      
+      if (hasLogo && hasName) score = 10;
+      else if (hasName) score = 5;
+      else if (hasLogo) score = 1;
+      
+      return { ...img, score };
+    }).filter(img => img.score > 0).sort((a, b) => b.score - a.score);
+
+    if (rankedImages.length === 0) return undefined;
 
     // Extract the bare filename from "ファイル:Xxx.svg"
-    const filename = logoImages[0].title.replace(/^(ファイル|File):/, '');
+    const filename = rankedImages[0].title.replace(/^(ファイル|File):/, '');
     return await getCommonsThumbUrl(filename);
   } catch (error) {
     console.warn('Wikipedia images logo fetch failed:', error);
@@ -161,13 +201,13 @@ export const fetchCompanyLogo = async (
 ): Promise<string | undefined> => {
   if (!companyName.trim()) return undefined;
 
-  // 1. Wikipedia images list (filename contains "logo")
-  const wikiLogo = await fetchLogoFromWikipediaImages(companyName);
-  if (wikiLogo) return wikiLogo;
-
-  // 2. Wikidata P154 property
+  // 1. Wikidata P154 property (Highly accurate official logo)
   const wikidataLogo = await fetchLogoFromWikidata(companyName);
   if (wikidataLogo) return wikidataLogo;
+
+  // 2. Wikipedia images list (filename contains "logo")
+  const wikiLogo = await fetchLogoFromWikipediaImages(companyName, recruitUrl);
+  if (wikiLogo) return wikiLogo;
 
   // 3. Clearbit
   const clearbitLogo = await fetchFromClearbit(companyName);
