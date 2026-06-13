@@ -1,6 +1,6 @@
 ﻿require('dotenv').config();
 const text = require('fs').readFileSync('test.txt', 'utf8');
-const apiKey = 'REMOVED-GROQ-KEY-DIRECT';
+const apiKey = process.env.GROQ_API_KEY_DIRECT;
 
 const targetEdu = '謖・ｮ壹↑縺・;
 const systemPrompt = `
