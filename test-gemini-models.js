@@ -1,4 +1,5 @@
-﻿const key = "REMOVED-GOOGLE-API-KEY";
+﻿require('dotenv').config();
+const key = process.env.GOOGLE_API_KEY;
 const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${key}`;
 
 async function test() {
